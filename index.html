@@ -1,0 +1,552 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#080f1e">
+    <title>RESTAURANT PRO | Management System</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+
+<!-- LOGIN -->
+<div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <i class="fa-solid fa-utensils"></i>
+        </div>
+
+        <h1>RESTAURANT PRO</h1>
+        <p>Restaurant Management System</p>
+
+        <form id="loginForm">
+            <label>Login</label>
+            <input
+                type="text"
+                id="loginEmail"
+                required
+                placeholder="Loginni kiriting"
+            >
+
+            <label>Parol</label>
+            <input
+                type="password"
+                id="loginPassword"
+                required
+                placeholder="Parolingiz"
+            >
+
+            <button class="primary-button full-width" type="submit">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                Tizimga kirish
+            </button>
+        </form>
+
+        <p id="authMessage" class="auth-message"></p>
+    </div>
+</div>
+
+
+<!-- APPLICATION -->
+<div class="app hidden" id="app">
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="logo">
+            <div class="logo-icon"><i class="fa-solid fa-utensils"></i></div>
+            <div>
+                <h2>RESTAURANT</h2>
+                <span>PRO MANAGEMENT</span>
+            </div>
+        </div>
+
+        <div class="sidebar-title">ASOSIY</div>
+
+        <nav class="navigation">
+
+            <button class="nav-link active" data-page="dashboard">
+                <i class="fa-solid fa-chart-pie"></i> Dashboard
+            </button>
+
+            <button class="nav-link" data-page="orders">
+                <i class="fa-solid fa-receipt"></i> Buyurtmalar
+                <span class="nav-count" id="orderCount">0</span>
+            </button>
+
+            <button class="nav-link" data-page="kitchen">
+                <i class="fa-solid fa-fire-burner"></i> Oshxona
+            </button>
+
+            <button class="nav-link" data-page="menu">
+                <i class="fa-solid fa-book-open"></i> Taomlar menyusi
+            </button>
+
+            <button class="nav-link" data-page="tables">
+                <i class="fa-solid fa-chair"></i> Stollar
+            </button>
+
+            <div class="sidebar-title">BOSHQARUV</div>
+
+            <button class="nav-link" data-page="warehouse">
+                <i class="fa-solid fa-boxes-stacked"></i> Ombor
+            </button>
+
+            <button class="nav-link" data-page="employees">
+                <i class="fa-solid fa-users"></i> Xodimlar
+            </button>
+
+            <button class="nav-link" data-page="finance">
+                <i class="fa-solid fa-wallet"></i> Moliya
+            </button>
+
+            <button class="nav-link" data-page="reports">
+                <i class="fa-solid fa-chart-line"></i> Hisobotlar
+            </button>
+
+            <div class="sidebar-title">TIZIM</div>
+
+            <button class="nav-link admin-only" data-page="admin">
+                <i class="fa-solid fa-user-shield"></i> Admin panel
+            </button>
+
+            <button class="nav-link" data-page="settings">
+                <i class="fa-solid fa-gear"></i> Sozlamalar
+            </button>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="admin-profile">
+                <div class="avatar" id="profileAvatar">A</div>
+                <div class="profile-info">
+                    <h4 id="profileName">Foydalanuvchi</h4>
+                    <span id="profileRole">Xodim</span>
+                </div>
+                <button class="logout-button" id="logoutBtn" title="Chiqish">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div class="topbar-left">
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div>
+                    <h2 id="pageTitle">Dashboard</h2>
+                    <p id="pageSubtitle">Restoran boshqaruv markazi</p>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <span id="currentDate"></span>
+                <button class="icon-button" id="refreshBtn" title="Yangilash">
+                    <i class="fa-solid fa-rotate"></i>
+                </button>
+                <div class="top-avatar" id="topAvatar">A</div>
+            </div>
+
+        </header>
+
+        <div class="page-container">
+
+            <!-- DASHBOARD -->
+            <section class="page active" id="dashboard">
+
+                <div class="welcome-section">
+                    <div>
+                        <h1>Xush kelibsiz! 👋</h1>
+                        <p>Restoran faoliyatining umumiy ko‘rinishi.</p>
+                    </div>
+                    <button class="primary-button" data-action="new-order">
+                        <i class="fa-solid fa-plus"></i> Yangi buyurtma
+                    </button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span>Bugungi buyurtmalar</span>
+                            <div class="stat-icon blue"><i class="fa-solid fa-receipt"></i></div>
+                        </div>
+                        <h2 id="statOrders">0</h2>
+                        <small>Buyurtmalar soni</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span>Bugungi daromad</span>
+                            <div class="stat-icon green"><i class="fa-solid fa-money-bill-wave"></i></div>
+                        </div>
+                        <h2 id="statRevenue">0</h2>
+                        <small>So‘m</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span>Faol buyurtmalar</span>
+                            <div class="stat-icon orange"><i class="fa-solid fa-fire"></i></div>
+                        </div>
+                        <h2 id="statActive">0</h2>
+                        <small>Tayyorlanmoqda</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span>Bo‘sh stollar</span>
+                            <div class="stat-icon purple"><i class="fa-solid fa-chair"></i></div>
+                        </div>
+                        <h2 id="statTables">0</h2>
+                        <small>Jami stollar ichida</small>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3>So‘nggi buyurtmalar</h3>
+                                <p>Yaqinda qabul qilingan buyurtmalar</p>
+                            </div>
+                            <button class="text-button" data-goto="orders">Barchasi →</button>
+                        </div>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Mijoz</th>
+                                        <th>Summa</th>
+                                        <th>Holat</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentOrders"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div>
+                                <h3>Buyurtmalar holati</h3>
+                                <p>Bugungi ko‘rsatkichlar</p>
+                            </div>
+                        </div>
+                        <div id="statusSummary" class="status-summary"></div>
+                    </div>
+                </div>
+
+                <div class="panel chart-panel">
+                    <div class="panel-header">
+                        <div>
+                            <h3>Oxirgi 7 kun savdosi</h3>
+                            <p>Kunlik tushum dinamikasi</p>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="salesChart"></canvas>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- ORDERS -->
+            <section class="page" id="orders">
+                <div class="section-heading">
+                    <div>
+                        <h1>Buyurtmalar</h1>
+                        <p>Mijozlar buyurtmalarini boshqarish.</p>
+                    </div>
+                    <button class="primary-button" data-action="new-order">
+                        <i class="fa-solid fa-plus"></i> Buyurtma qo‘shish
+                    </button>
+                </div>
+
+                <div class="filter-row">
+                    <input id="orderSearch" placeholder="Buyurtma yoki mijozni qidirish...">
+                    <select id="orderFilter">
+                        <option value="all">Barcha holatlar</option>
+                        <option value="Yangi">Yangi</option>
+                        <option value="Tayyorlanmoqda">Tayyorlanmoqda</option>
+                        <option value="Tayyor">Tayyor</option>
+                        <option value="Yetkazildi">Yetkazildi</option>
+                        <option value="Bekor qilindi">Bekor qilindi</option>
+                    </select>
+                </div>
+
+                <div class="panel">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th><th>Mijoz</th><th>Telefon</th>
+                                    <th>Turi / Stol</th><th>Taomlar</th>
+                                    <th>Summa</th><th>Holat</th><th>Amal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- KITCHEN -->
+            <section class="page" id="kitchen">
+                <div class="section-heading">
+                    <div>
+                        <h1>Oshxona ekrani</h1>
+                        <p>Oshpazlar uchun faol buyurtmalar.</p>
+                    </div>
+                </div>
+                <div class="kitchen-grid" id="kitchenGrid"></div>
+            </section>
+
+            <!-- MENU -->
+            <section class="page" id="menu">
+                <div class="section-heading">
+                    <div>
+                        <h1>Taomlar menyusi</h1>
+                        <p>Taomlar va ichimliklarni boshqarish.</p>
+                    </div>
+                    <button class="primary-button" data-action="new-food">
+                        <i class="fa-solid fa-plus"></i> Taom qo‘shish
+                    </button>
+                </div>
+                <div class="filter-row">
+                    <input id="foodSearch" placeholder="Taom qidirish...">
+                    <select id="foodCategoryFilter">
+                        <option value="all">Barcha kategoriyalar</option>
+                        <option>Milliy taomlar</option>
+                        <option>Sho‘rvalar</option>
+                        <option>Salatlar</option>
+                        <option>Ichimliklar</option>
+                        <option>Fast food</option>
+                    </select>
+                </div>
+                <div class="food-grid" id="foodGrid"></div>
+            </section>
+
+            <!-- TABLES -->
+            <section class="page" id="tables">
+                <div class="section-heading">
+                    <div>
+                        <h1>Stollar boshqaruvi</h1>
+                        <p>Stollar bandligi va buyurtmalar.</p>
+                    </div>
+                    <button class="primary-button admin-action" data-action="new-table">
+                        <i class="fa-solid fa-plus"></i> Stol qo‘shish
+                    </button>
+                </div>
+                <div class="table-legend">
+                    <span><i class="legend-dot free"></i> Bo‘sh</span>
+                    <span><i class="legend-dot busy"></i> Band</span>
+                </div>
+                <div class="tables-grid" id="tablesGrid"></div>
+            </section>
+
+            <!-- WAREHOUSE -->
+            <section class="page" id="warehouse">
+                <div class="section-heading">
+                    <div>
+                        <h1>Ombor</h1>
+                        <p>Masalliqlar va mahsulotlar qoldig‘i.</p>
+                    </div>
+                    <button class="primary-button admin-action" data-action="new-stock">
+                        <i class="fa-solid fa-plus"></i> Mahsulot qo‘shish
+                    </button>
+                </div>
+                <div class="stats-grid compact-stats">
+                    <div class="stat-card"><span>Mahsulotlar</span><h2 id="stockCount">0</h2></div>
+                    <div class="stat-card"><span>Kam qolganlar</span><h2 id="lowStockCount">0</h2></div>
+                </div>
+                <div class="panel">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>Mahsulot</th><th>Kategoriya</th><th>Qoldiq</th><th>Minimal</th><th>Holat</th><th>Amallar</th></tr>
+                            </thead>
+                            <tbody id="stockTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- EMPLOYEES -->
+            <section class="page" id="employees">
+                <div class="section-heading">
+                    <div>
+                        <h1>Xodimlar</h1>
+                        <p>Restoran jamoasi va lavozimlari.</p>
+                    </div>
+                    <button class="primary-button admin-action" data-action="new-employee">
+                        <i class="fa-solid fa-plus"></i> Xodim qo‘shish
+                    </button>
+                </div>
+                <div class="panel">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>Ism</th><th>Telefon</th><th>Lavozim</th><th>Maosh</th><th>Holat</th><th>Amallar</th></tr>
+                            </thead>
+                            <tbody id="employeesTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FINANCE -->
+            <section class="page" id="finance">
+                <div class="section-heading">
+                    <div>
+                        <h1>Moliya</h1>
+                        <p>Kirim, chiqim va foyda nazorati.</p>
+                    </div>
+                    <button class="primary-button" data-action="new-transaction">
+                        <i class="fa-solid fa-plus"></i> Operatsiya qo‘shish
+                    </button>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card"><span>Jami kirim</span><h2 id="financeIncome">0</h2></div>
+                    <div class="stat-card"><span>Jami chiqim</span><h2 id="financeExpense">0</h2></div>
+                    <div class="stat-card"><span>Balans</span><h2 id="financeBalance">0</h2></div>
+                    <div class="stat-card"><span>Operatsiyalar</span><h2 id="financeCount">0</h2></div>
+                </div>
+                <div class="panel">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr><th>Sana</th><th>Turi</th><th>Izoh</th><th>Summa</th><th>Amallar</th></tr>
+                            </thead>
+                            <tbody id="financeTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- REPORTS -->
+            <section class="page" id="reports">
+                <div class="section-heading">
+                    <div>
+                        <h1>Hisobotlar</h1>
+                        <p>Davr bo‘yicha savdo va moliya tahlili.</p>
+                    </div>
+                    <button class="secondary-button" id="exportReport">
+                        <i class="fa-solid fa-file-csv"></i> CSV yuklab olish
+                    </button>
+                </div>
+                <div class="filter-row">
+                    <label>Boshlanish <input type="date" id="reportFrom"></label>
+                    <label>Tugash <input type="date" id="reportTo"></label>
+                    <button class="primary-button" id="runReport">Hisobot tuzish</button>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card"><span>Buyurtmalar</span><h2 id="reportOrders">0</h2></div>
+                    <div class="stat-card"><span>Savdo</span><h2 id="reportRevenue">0</h2></div>
+                    <div class="stat-card"><span>O‘rtacha chek</span><h2 id="reportAverage">0</h2></div>
+                    <div class="stat-card"><span>Chiqim</span><h2 id="reportExpenses">0</h2></div>
+                </div>
+                <div class="panel">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>Sana</th><th>Buyurtmalar</th><th>Savdo</th></tr></thead>
+                            <tbody id="reportTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ADMIN -->
+            <section class="page" id="admin">
+                <div class="section-heading">
+                    <div>
+                        <h1>Administrator paneli</h1>
+                        <p>Foydalanuvchilar va tizim rollari.</p>
+                    </div>
+                    <button class="secondary-button" id="refreshUsers">
+                        <i class="fa-solid fa-rotate"></i> Yangilash
+                    </button>
+                </div>
+                <div class="notice">
+                    Yangi foydalanuvchilar Supabase Auth orqali ro‘yxatdan o‘tadi.
+                    Ularga rol faqat administrator tomonidan belgilanadi.
+                </div>
+                <div class="panel">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead><tr><th>Ism</th><th>Email</th><th>Rol</th><th>Amal</th></tr></thead>
+                            <tbody id="usersTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SETTINGS -->
+            <section class="page" id="settings">
+                <div class="section-heading">
+                    <div>
+                        <h1>Sozlamalar</h1>
+                        <p>Restoran ma'lumotlari.</p>
+                    </div>
+                </div>
+                <div class="panel settings-panel">
+                    <form id="settingsForm">
+                        <label>Restoran nomi</label>
+                        <input id="settingName" required>
+                        <label>Telefon</label>
+                        <input id="settingPhone">
+                        <label>Manzil</label>
+                        <input id="settingAddress">
+                        <label>Valyuta</label>
+                        <select id="settingCurrency">
+                            <option value="so'm">So‘m</option>
+                        </select>
+                        <button class="primary-button" type="submit">Sozlamalarni saqlash</button>
+                    </form>
+                </div>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+<!-- GENERAL MODAL -->
+<div class="modal" id="mainModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div>
+                <h2 id="modalTitle">Ma'lumot</h2>
+                <p id="modalSubtitle">Ma'lumotlarni kiriting.</p>
+            </div>
+            <button class="close-button" id="closeModal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <form id="modalForm">
+            <div id="modalFields"></div>
+            <button class="primary-button full-width" type="submit" id="modalSubmit">
+                Saqlash
+            </button>
+        </form>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
